@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.env
+
+# Large/generated artifacts (kept on Hugging Face, not in git)
+checkpoints/
+hf_export/
+data/generated/
