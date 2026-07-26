@@ -1,0 +1,49 @@
+name: Bug report
+description: Something is not working as documented
+labels: [bug]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: Exact commands or the exact text you typed into the demo.
+      placeholder: |
+        1. make train
+        2. make export
+        3. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Preprocessor
+        - Tokenizer / vocabulary
+        - Model
+        - Dataset generator
+        - Training
+        - ONNX export
+        - Frontend (static/index.html)
+        - Server
+        - Docs / tooling
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, Python version, and browser (for frontend issues).
+      placeholder: Ubuntu 24.04, Python 3.12, Chrome 130
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / console output
+      render: shell
