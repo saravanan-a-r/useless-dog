@@ -9,3 +9,15 @@ venv/
 checkpoints/
 hf_export/
 data/generated/
+
+# Tooling caches / coverage
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store

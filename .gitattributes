@@ -1,0 +1,14 @@
+# Normalise line endings in the repository
+* text=auto eol=lf
+
+# Binary artefacts - never diff or merge as text
+*.onnx binary
+*.pt   binary
+*.png  binary
+*.jpg  binary
+
+# Keep language stats focused on the project code, not on data
+data/dataset_generator.md linguist-documentation
+tokenizer/*.json         linguist-generated
+preprocessor/*.json      linguist-generated
+tokenizer/wordpiece_corpus.txt linguist-generated
