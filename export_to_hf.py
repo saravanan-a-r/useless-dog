@@ -23,7 +23,6 @@ import argparse
 import json
 import os
 import shutil
-import sys
 
 
 # ---------------------------------------------------------------------------
@@ -253,7 +252,7 @@ def main():
 
     out = args.out
     print(f"\n{'='*60}")
-    print(f"  DogEmotionModel → HuggingFace export")
+    print("  DogEmotionModel → HuggingFace export")
     print(f"  checkpoint : {args.checkpoint}")
     print(f"  output     : {out}/")
     print(f"{'='*60}\n")

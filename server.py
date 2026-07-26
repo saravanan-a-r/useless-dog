@@ -14,7 +14,7 @@ Then open http://localhost:5000
 
 import os
 import torch
-from flask import Flask, request, jsonify, send_from_directory, abort
+from flask import Flask, request, jsonify, send_from_directory
 
 from model.dog_model import DogEmotionModel
 from tokenizer.word_tokenizer import WordTokenizer

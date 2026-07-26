@@ -21,7 +21,7 @@ import torch.nn as nn
 
 from .embeddings import DogModelEmbeddings
 from .transformer import MiniTransformerEncoder
-from .regression_head import RegressionHead, PARAM_NAMES
+from .regression_head import RegressionHead
 
 
 class DogEmotionModel(nn.Module):

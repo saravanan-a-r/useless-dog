@@ -59,7 +59,7 @@ def test_padding_token_embedding_is_zero(embeddings, config):
     # padding_idx=0 means token ID 0 always embeds to zero vector
     pad_ids = torch.zeros(config["batch_size"], config["max_seq_len"], dtype=torch.long)
     state   = torch.rand(config["batch_size"], config["state_dim"])
-    output  = embeddings(pad_ids, state)
+    embeddings(pad_ids, state)  # forward pass must not raise on all-padding input
 
     # Token embeddings at padding positions should be zero
     # (positional still adds, but token part is zero)
