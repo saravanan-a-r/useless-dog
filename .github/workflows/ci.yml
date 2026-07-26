@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install ruff
+        run: python -m pip install "ruff>=0.6"
+      - name: ruff check
+        run: ruff check .
+
+  test:
+    name: Tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # torch >= 2.10 and onnxruntime need Python 3.11+
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: Install dependencies (CPU-only torch)
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r requirements-dev.txt
+      - name: Run tests
+        run: python -m pytest --cov --cov-report=term-missing
+
+  pipeline:
+    name: Pipeline smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: Install dependencies (CPU-only torch)
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r requirements-dev.txt
+      - name: Generate dataset
+        run: python -m data.dataset_generator
+      - name: Train for one epoch
+        run: |
+          python -c "from training.config import CONFIG; from training.trainer import Trainer; Trainer({**CONFIG, 'epochs': 1}).train()"
+      - name: Export to ONNX and verify
+        run: python export_to_hf.py --verify
+      - name: Serve and probe the demo
+        run: |
+          python server.py &
+          for _ in $(seq 1 30); do curl -fs http://localhost:7860/ -o /dev/null && break; sleep 1; done
+          curl -fs http://localhost:7860/ -o /dev/null
+          curl -fs http://localhost:7860/hf_export/model.onnx -o /dev/null
+          curl -fs -X POST http://localhost:7860/predict \
+            -H 'Content-Type: application/json' -d '{"text": "make the dog happy"}'
