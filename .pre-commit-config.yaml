@@ -1,0 +1,24 @@
+# Install once with `make hooks`; run on everything with `pre-commit run --all-files`.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+        exclude: ^(LICENSE|.*\.md)$
+      - id: end-of-file-fixer
+        # LICENSE is the verbatim legal text; the vocab files are written by json.dump
+        exclude: ^(LICENSE|tokenizer/.*\.json)$
+      - id: mixed-line-ending
+        args: [--fix=lf]
+        exclude: ^LICENSE$
+      - id: check-yaml
+      - id: check-json
+      - id: check-toml
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: [--maxkb=1024]
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+    hooks:
+      - id: ruff-check
