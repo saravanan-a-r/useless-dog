@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below."
+type: software
+title: "useless-dog: Natural Language to an Animated German Shepherd via a Tiny Transformer"
+abstract: >-
+  A 178,825-parameter transformer, trained from scratch, that maps natural-language
+  commands to nine continuous parameters driving an animated SVG German Shepherd.
+  Inference runs entirely in the browser through ONNX Runtime Web.
+authors:
+  - given-names: "Saravanan"
+    family-names: "A R"
+repository-code: "https://github.com/saravanan-a-r/useless-dog"
+license: CC-BY-4.0
+keywords:
+  - transformer
+  - onnx
+  - natural-language-processing
+  - pytorch
+  - from-scratch
