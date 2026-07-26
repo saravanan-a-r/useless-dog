@@ -3,11 +3,11 @@ Dataset Generator for Dog SVG Emotion Controller
 Generates 20,000 synthetic (input_text, previous_state, target_params) triples
 across 15 categories. Pure Python + json + random + uuid. No ML libraries.
 
-Run: cd /Users/saravananar/git/dog && venv/bin/python -m data.dataset_generator
+Run (from the repo root): python -m data.dataset_generator
+Output: data/generated/{train,val,test}.json and data/generated/categories/*.json
 """
 
 import json
-import os
 import random
 import uuid
 from collections import defaultdict, Counter
@@ -1639,7 +1639,6 @@ TILT_INTENSITY_WORDS = ["slightly", "a little", "gently", "more", "fully"]
 def gen_tilt_only(n, seen_keys):
     samples = []
     tilt_phrases = list(TILT_VALUES.items())
-    directions = ["left", "right", "slightly left", "slightly right", "straight"]
     idx = 0
 
     while len(samples) < n:
@@ -1799,7 +1798,7 @@ def main():
     print("Starting dataset generation (seed=42)...")
     print(f"Target: {sum(CATEGORY_COUNTS.values()):,} total samples\n")
 
-    out_base = Path("/Users/saravananar/git/dog/data/generated")
+    out_base = Path(__file__).resolve().parent / "generated"
     cat_dir = out_base / "categories"
     cat_dir.mkdir(parents=True, exist_ok=True)
 
@@ -1823,9 +1822,6 @@ def main():
         ("tilt_only",         gen_tilt_only),
         ("affectionate",      gen_affectionate),
     ]
-
-    # Global seen_keys for cross-category dedup (R9 as a best-effort check)
-    global_seen_keys = set()
 
     for cat_name, gen_fn in generators:
         n = CATEGORY_COUNTS[cat_name]
