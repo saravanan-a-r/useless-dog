@@ -1,0 +1,34 @@
+# Tooling configuration only. This repository is an application, not an
+# installable package, so there is deliberately no [project] table.
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra --strict-markers"
+
+[tool.ruff]
+target-version = "py311"
+extend-exclude = ["checkpoints", "hf_export", "data/generated"]
+
+[tool.ruff.lint]
+# Pyflakes + the core pycodestyle error classes. Style (line length, import
+# order) is intentionally not enforced: the existing code aligns assignments
+# for readability and a formatter pass would be a noisy, unrelated change.
+select = ["E4", "E7", "E9", "F"]
+
+[tool.ruff.lint.per-file-ignores]
+# Package __init__ modules re-export their public classes.
+"**/__init__.py" = ["F401"]
+
+[tool.coverage.run]
+source = ["model", "tokenizer", "preprocessor", "training"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+exclude_lines = [
+  "pragma: no cover",
+  "if __name__ == .__main__.:",
+]
