@@ -11,4 +11,4 @@
 - [ ] `make lint` and `make test` pass locally
 - [ ] New behaviour is covered by tests
 - [ ] Docs (`README.md`, `docs/`) and `CHANGELOG.md` are updated if needed
-- [ ] If the vocabulary, preprocessing rules or model architecture changed: the model was retrained and re-exported, and the browser preprocessing in `static/index.html` still matches the Python pipeline
+- [ ] If the vocabulary, preprocessing rules or model architecture changed: the model was retrained and re-exported, and the browser preprocessing in `static/index.html` still matches the Python pipeline (`make test` checks this when Node.js is installed)

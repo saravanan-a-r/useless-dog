@@ -286,9 +286,18 @@ ONNX interface:
 On page load `static/index.html`:
 
 1. loads `onnxruntime-web@1.20.1` from the jsDelivr CDN,
-2. fetches `vocab.json`, `contractions.json` and `synonym_map.json` plus
-   `model.onnx` from `/hf_export/`,
+2. fetches `vocab.json`, `word_level.json`, `wordpiece_vocab.json`,
+   `contractions.json` and `synonym_map.json` plus `model.onnx` from
+   `/hf_export/`,
 3. creates a WASM inference session and enables the input box.
+
+The preprocessing and tokenisation code lives between the `<text-pipeline>`
+markers in `static/index.html`. It is a hand-written copy of the Python
+implementation, so `tests/frontend/` runs it in Node.js and requires identical
+output (cleaned text, token IDs and attention masks) on more than 3,000
+sentences. In particular unknown words are segmented against
+`wordpiece_vocab.json`, exactly like `WordPieceTokenizer.encode_word`, and
+contractions are applied longest first.
 
 For each command it runs the same stages as Python (section 2), feeds the
 previous output back in as `previous_state`, and updates the SVG, the nine
@@ -311,28 +320,20 @@ parameter bars and the emotion badge. The badge is a simple rule-based label
 
 These are deliberate notes on the current behaviour, not promises about fixes.
 
-1. **Browser and Python tokenisation can differ.** The JavaScript implementation
-   re-implements preprocessing and WordPiece by hand. On the 2,000 generated
-   validation sentences plus a few extra phrases, about 5% (104 of 2,006)
-   produced different token IDs in the browser than in the Python pipeline used
-   for training. The differences are limited to words that are not in the
-   word-level vocabulary (the fallback segmentation differs) and to
-   contractions: in the browser `can't` becomes `not`, in Python `cannot`.
-   Common in-vocabulary commands are unaffected.
-2. **Padding is included in the mean pool.** Attention ignores padded
+1. **Padding is included in the mean pool.** Attention ignores padded
    positions, but `RegressionHead` averages all 33 positions, so the amount of
    padding slightly shifts the pooled vector. The model was trained this way,
    so behaviour is consistent; a masked mean would be a cleaner design but
    requires retraining.
-3. **`server.py` loads PyTorch at start-up.** The browser demo only needs static
+2. **`server.py` loads PyTorch at start-up.** The browser demo only needs static
    files, but the server imports PyTorch and loads `checkpoints/best_model.pt`
    for its optional `/predict` endpoint, so both `checkpoints/` and
    `hf_export/` must exist locally.
-4. **Single shared state on the server.** `/predict` and `/reset` keep one
+3. **Single shared state on the server.** `/predict` and `/reset` keep one
    global pose for all clients. The browser demo does not use them.
-5. **Out-of-vocabulary input.** Words that cannot be segmented become `[UNK]`
+4. **Out-of-vocabulary input.** Words that cannot be segmented become `[UNK]`
    and carry no meaning for the model.
-6. **Test coverage.** The model, preprocessor, tokenizer and vocabulary are
-   covered by unit tests; the trainer, the WordPiece training routine and the
-   frontend are not. The CI pipeline job exercises the trainer, the exporter and
-   the server end-to-end.
+5. **Test coverage.** The model, preprocessor, tokenizer, vocabulary and the
+   browser's text pipeline are covered by tests; the trainer, the WordPiece
+   training routine and the rendering/animation code are not. The CI pipeline
+   job exercises the trainer, the exporter and the server end-to-end.

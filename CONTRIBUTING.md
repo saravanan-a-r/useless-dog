@@ -67,7 +67,7 @@ change in one place often needs a matching change in another.
 
 | If you change...                                   | You must also...                                                                                       |
 | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `STOP_WORDS` / `KEEP_WORDS` / preprocessing rules  | Update the JavaScript copy in `static/index.html` and add tests under `tests/preprocessor/`.          |
+| `STOP_WORDS` / `KEEP_WORDS` / preprocessing rules  | Update the JavaScript copy between the `<text-pipeline>` markers in `static/index.html`; `tests/frontend` fails if it drifts. Add tests under `tests/preprocessor/`. |
 | `preprocessor/*.json` (contractions, synonyms)     | Check the browser still behaves the same (it loads the exported copies from `hf_export/`).            |
 | The word-level vocabulary (`tokenizer/word_level.json`) | Keep existing IDs stable (`tests/vocab/` enforces this), regenerate `vocab.json`, retrain and re-export. |
 | Model hyper-parameters (`training/config.py`)      | Keep `vocab_size` in sync with `tokenizer/vocab.json`, retrain, re-export, update the docs.            |
@@ -81,7 +81,7 @@ add them to a pull request.
 ## Tests
 
 ```bash
-make test        # unit tests
+make test        # unit tests (browser-parity tests need Node.js and are skipped without it)
 make cov         # with a coverage report
 make smoke       # data -> 1 epoch -> ONNX export (a few minutes on CPU)
 ```
