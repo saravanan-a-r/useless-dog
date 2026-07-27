@@ -14,6 +14,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - GitHub setup: CI workflow (lint, tests on Python 3.11/3.12, end-to-end
   pipeline smoke test), Dependabot, CODEOWNERS, issue forms and a pull request
   template.
+- Browser-parity tests (`tests/frontend/`) that run the frontend's text pipeline
+  in Node.js and compare it with the Python pipeline.
 - Project documentation: `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`,
   `SECURITY.md`, `CITATION.cff` and `docs/architecture.md`.
 
@@ -22,6 +24,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   specification and known limitations.
 
 ### Fixed
+- Browser and Python tokenisation disagreed for about 5% of sentences. The
+  frontend segmented unknown words against the merged vocabulary instead of
+  `wordpiece_vocab.json`, applied contractions in file order instead of longest
+  first (so `can't` became `not`), and looked words up on `Object.prototype`.
+  The browser now matches the Python pipeline exactly.
 - `data/dataset_generator.py` wrote to a hard-coded absolute path from the
   original author's machine; it now writes to `data/generated/` next to the
   script.
