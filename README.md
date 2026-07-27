@@ -45,7 +45,8 @@ in the browser through ONNX Runtime Web.
 - **Reproducible.** A seeded synthetic dataset generator (20,000 samples, 15
   categories), a trainer with early stopping, and an exporter with ONNX
   verification.
-- **Tested.** 189 unit tests, plus a CI job that runs the whole pipeline
+- **Tested.** 196 tests (including parity tests that run the browser's JavaScript text
+  pipeline in Node and compare it with Python), plus a CI job that runs the whole pipeline
   (dataset, training, export, server) on every push.
 
 ## How it works
@@ -94,6 +95,7 @@ read [docs/architecture.md](docs/architecture.md).
 - `git`, and `make` (optional, only for the shortcuts)
 - A modern browser with WebAssembly support and internet access (the page loads
   `onnxruntime-web` from the jsDelivr CDN)
+- Node.js (optional), only needed for the browser-parity tests
 
 ### 1. Install
 
@@ -363,17 +365,25 @@ Generated locally, not in git:   checkpoints/   hf_export/   data/generated/
 make install-dev    # runtime + dev dependencies
 make hooks          # install pre-commit hooks (ruff and file hygiene)
 make lint           # ruff
-make test           # 189 unit tests
+make test           # 196 tests (the 7 browser-parity tests need Node.js)
 make cov            # tests with a coverage report
 make smoke          # dataset -> 1 epoch -> ONNX export
 make help           # everything else
 ```
 
 **Tests** (`tests/`): 63 for the model, 85 for the preprocessor, 27 for the
-tokenizer and 14 for the vocabulary (unique, contiguous IDs; stable word-level
-IDs; WordPiece offset; special tokens). The trainer, the WordPiece training
-routine and the frontend are not unit-tested; the CI pipeline job covers the
-trainer, exporter and server end to end.
+tokenizer, 14 for the vocabulary (unique, contiguous IDs; stable word-level
+IDs; WordPiece offset; special tokens) and 7 for the frontend.
+
+The frontend tests (`tests/frontend/`) extract the text pipeline from
+`static/index.html`, run it in Node.js and require it to produce exactly the same
+cleaned text, token IDs and attention masks as the Python pipeline on more than
+3,000 generated sentences (they are skipped if Node.js is not installed). This
+keeps the browser in sync with the pipeline the model was trained on.
+
+The trainer, the WordPiece training routine and the rendering/animation code are
+not unit-tested; the CI pipeline job covers the trainer, exporter and server end
+to end.
 
 **Continuous integration** (`.github/workflows/ci.yml`) runs on every push to
 `main` and on pull requests:
@@ -425,11 +435,6 @@ matching validation, and a mean absolute error per parameter between 0.035
 
 ## Known limitations
 
-- **Browser and Python tokenisation can differ.** The frontend re-implements the
-  preprocessor and WordPiece in JavaScript. Across 2,006 test sentences about 5%
-  produced different token IDs in the browser than in Python, almost always for
-  words outside the word-level vocabulary (and `can't` expands differently).
-  Details in [docs/architecture.md](docs/architecture.md#8-known-limitations).
 - **Padding is part of the pooled average.** Attention ignores padding but the
   final mean pool does not.
 - **`server.py` needs both `checkpoints/` and `hf_export/`** even though the
