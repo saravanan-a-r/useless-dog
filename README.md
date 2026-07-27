@@ -72,8 +72,12 @@ flowchart LR
 3. **Predict** (`model/`): the previous pose is projected to an embedding and
    placed in front of the text tokens; three transformer layers mix them; a small
    head produces nine bounded values.
-4. **Render** (`static/index.html`): the nine values move parts of an SVG dog
-   (mouth, brows, eyelids, pupils, ears, tail, tongue, blush, head tilt).
+4. **Render** (`static/index.html`): the nine values drive a sitting German
+   Shepherd drawn in SVG (mouth and jaw, brows, eyelids, pupils, ears, tail,
+   tongue, blush, head tilt). Springs ease it from pose to pose, and extra body
+   language (breathing, panting, trembling, a lowered head) is derived from the
+   same nine numbers. The dog follows the cursor with its eyes, and clicking it
+   gives it a pat.
 
 A worked example from this repository's code:
 

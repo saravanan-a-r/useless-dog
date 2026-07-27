@@ -188,15 +188,24 @@ meaningful.
 
 | # | Name | Range | Meaning | Rendered by |
 | --- | --- | --- | --- | --- |
-| 0 | `mouth` | [-1, 1] | frown to smile | mouth curve |
-| 1 | `eyebrow` | [-1, 1] | furrowed to raised | brow paths |
-| 2 | `eyelid` | [0, 1] | open to closed | eyelid height |
+| 0 | `mouth` | [-1, 1] | frown to smile | lip corners, jaw opening, happy squint |
+| 1 | `eyebrow` | [-1, 1] | furrowed to raised | tan brow spots, eyelid slant |
+| 2 | `eyelid` | [0, 1] | open to closed | upper eyelid position |
 | 3 | `pupil` | [0, 1] | small to dilated | pupil radius |
-| 4 | `ear` | [-1, 1] | perked to droopy | ear rotation (+/- 38 degrees) |
-| 5 | `tail` | [0, 1] | still to fast wag | tail path + wag animation (wags above 0.5) |
-| 6 | `tongue` | [0, 1] | hidden to out | tongue size and opacity |
-| 7 | `blush` | [0, 1] | none to visible | cheek opacity |
-| 8 | `tilt` | [-1, 1] | left to right | head rotation (+/- 18 degrees) |
+| 4 | `ear` | [-1, 1] | perked to droopy | ear rotation (up to 52 degrees outwards) and length |
+| 5 | `tail` | [0, 1] | still to fast wag | tail height, wag speed and amplitude |
+| 6 | `tongue` | [0, 1] | hidden to out | jaw opening, tongue length, panting |
+| 7 | `blush` | [0, 1] | none to visible | cheek blush, floating hearts |
+| 8 | `tilt` | [-1, 1] | left to right | head rotation (+/- 16 degrees) |
+
+The page eases between poses with one damped spring per parameter, so a new
+output blends in over roughly half a second instead of jumping. On top of the
+nine values it adds body language that is derived from them, not predicted:
+breathing and hopping (energy), a lowered head (sad), nodding and "z"
+particles (sleepy), bared teeth and a wrinkled nose (angry), trembling and a
+sweat drop (scared). Blinks, ear twitches, sniffs and eye contact with the
+cursor are idle animation. Clicking the dog pats it; that is a short local
+reaction and does not change `previous_state`.
 
 Neutral pose: `[0.0, 0.0, 0.5, 0.5, 0.0, 0.3, 0.0, 0.0, 0.0]`.
 
@@ -300,8 +309,9 @@ sentences. In particular unknown words are segmented against
 contractions are applied longest first.
 
 For each command it runs the same stages as Python (section 2), feeds the
-previous output back in as `previous_state`, and updates the SVG, the nine
-parameter bars and the emotion badge. The badge is a simple rule-based label
+previous output back in as `previous_state`, and sets the new pose as the
+target of the dog's springs (section 3.4), the nine parameter bars and the
+emotion badge. The badge is a simple rule-based label
 (`guessEmotion`) computed from the output parameters; it is not a model output.
 
 ## 7. Design decisions

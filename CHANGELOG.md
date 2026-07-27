@@ -20,6 +20,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `SECURITY.md`, `CITATION.cff` and `docs/architecture.md`.
 
 ### Changed
+- Redesigned the demo page: a full-body German Shepherd sitting in a meadow,
+  spring-based easing between poses, a wagging tail, panting, blinking, eye
+  contact with the cursor and a pat on click, mood-based effects (hearts,
+  sparkles, "z"s, a sweat drop), suggestion chips and a responsive panel.
+  Respects `prefers-reduced-motion`.
 - Rewrote `README.md`: verified quick start, accurate dataset split, model
   specification and known limitations.
 
