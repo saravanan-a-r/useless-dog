@@ -799,13 +799,20 @@
 ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';
 
 let ortSession   = null;
-let vocab        = null;
-let contractions = null;
-let synonymMap   = null;
 
 const MAX_SEQ_LEN   = 32;
 const PARAM_NAMES   = ['mouth','eyebrow','eyelid','pupil','ear','tail','tongue','blush','tilt'];
 let   previousState = [0.0, 0.0, 0.5, 0.5, 0.0, 0.3, 0.0, 0.0, 0.0];
+
+// <text-pipeline>
+// Browser copy of preprocessor/preprocessor.py + tokenizer/hybrid_tokenizer.py.
+// It must produce exactly the token IDs the model was trained on; the pytest
+// suite (tests/frontend) runs this block in Node and compares it with Python.
+let vocab        = null;   // vocab.json           - token -> id (what the model embeds)
+let wordLevel    = null;   // word_level.json      - words that map straight to an id
+let wordpiece    = null;   // wordpiece_vocab.json - only used to split unknown words
+let contractions = null;   // [[contraction, expansion], ...] longest first
+let synonymMap   = null;   // flattened synonym_map.json
 
 const STOP_WORDS = new Set([
   'the','a','an','please','can','you','i','want','to','my','your','its',
@@ -820,51 +827,80 @@ const KEEP_WORDS = new Set([
   'no','never','stop','reset',
 ]);
 
+// Own-property check so input like "constructor" is not looked up on Object.prototype.
+const has = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
+
+function setTextAssets(assets) {
+  vocab     = assets.vocab;
+  wordLevel = assets.wordLevel;
+  wordpiece = assets.wordpiece;
+  // Longest first, as in TextPreprocessor._expand_contractions ("cannot" before "can't").
+  contractions = Object.entries(assets.contractions).sort((a, b) => b[0].length - a[0].length);
+  synonymMap = {};
+  for (const group of Object.values(assets.synonyms)) Object.assign(synonymMap, group);
+}
+
 function preprocess(text) {
   text = text.toLowerCase();
-  for (const [c, e] of Object.entries(contractions))
+  for (const [c, e] of contractions)
     text = text.split(c).join(e);
   text = text.replace(/(?<![a-z])'|'(?![a-z])/g, ' ');
   text = text.replace(/[^a-z0-9\s']/g, ' ');
   text = text.replace(/'/g, '');
   text = text.trim().replace(/\s+/g, ' ');
   let words = text.split(' ').filter(Boolean);
-  words = words.map(w => synonymMap[w] ?? w);
+  words = words.map(w => (has(synonymMap, w) ? synonymMap[w] : w));
   words = words.filter(w => KEEP_WORDS.has(w) || !STOP_WORDS.has(w));
   return words;
 }
 
-// Greedy longest-match WordPiece using unified vocab.json
-function encodeWord(word) {
-  if (vocab[word] !== undefined) return [vocab[word]];
-  const UNK = vocab['[UNK]'];
-  const ids = [];
+// Greedy longest-match WordPiece over wordpiece_vocab.json
+// (WordPieceTokenizer.encode_word). Returns pieces, or ['[UNK]'] if it cannot split the word.
+function wordPieces(word) {
+  if (has(wordpiece, word)) return [word];
+  const pieces = [];
   let remaining = word, isStart = true;
   while (remaining.length > 0) {
     let found = false;
     for (let end = remaining.length; end > 0; end--) {
-      const tok = isStart ? remaining.slice(0, end) : '##' + remaining.slice(0, end);
-      if (vocab[tok] !== undefined) {
-        ids.push(vocab[tok]);
+      const piece = isStart ? remaining.slice(0, end) : '##' + remaining.slice(0, end);
+      if (has(wordpiece, piece)) {
+        pieces.push(piece);
         remaining = remaining.slice(end);
         isStart = false;
         found = true;
         break;
       }
     }
-    if (!found) return [UNK];
+    if (!found) return ['[UNK]'];
   }
-  return ids;
+  return pieces;
 }
 
+// HybridTokenizer._tokenize_text: known word -> its id, otherwise WordPiece pieces
+// mapped to ids through the unified vocab.
+function encodeWord(word) {
+  const UNK = vocab['[UNK]'];
+  if (has(wordLevel, word) && word !== '[UNK]') return [vocab[word]];
+  return wordPieces(word).map(tok => (tok !== '[UNK]' && has(vocab, tok) ? vocab[tok] : UNK));
+}
+
+// [START] content [SEP] [END] [PAD]...  (HybridTokenizer.encode)
+function buildSequence(words) {
+  const PAD = vocab['[PAD]'], START = vocab['[START]'];
+  const END = vocab['[END]'], SEP   = vocab['[SEP]'];
+  const content = words.flatMap(w => encodeWord(w)).slice(0, MAX_SEQ_LEN - 3);
+  const seq  = [START, ...content, SEP, END];
+  const pad  = MAX_SEQ_LEN - seq.length;
+  return {
+    ids:  [...seq, ...Array(pad).fill(PAD)],
+    mask: [...Array(seq.length).fill(1), ...Array(pad).fill(0)],
+  };
+}
+// </text-pipeline>
+
 function buildInputTensors(words) {
-  const PAD   = vocab['[PAD]'],  START = vocab['[START]'];
-  const END   = vocab['[END]'],  SEP   = vocab['[SEP]'];
-  let contentIds = words.flatMap(w => encodeWord(w)).slice(0, MAX_SEQ_LEN - 3);
-  const seq   = [START, ...contentIds, SEP, END];
-  const pad   = MAX_SEQ_LEN - seq.length;
-  const ids   = [...seq, ...Array(pad).fill(PAD)];
-  const mask  = [...Array(seq.length).fill(1), ...Array(pad).fill(0)];
+  const { ids, mask } = buildSequence(words);
   return {
     input_ids:      new ort.Tensor('int64',   BigInt64Array.from(ids.map(BigInt)),  [1, MAX_SEQ_LEN]),
     attention_mask: new ort.Tensor('int64',   BigInt64Array.from(mask.map(BigInt)), [1, MAX_SEQ_LEN]),
@@ -893,15 +929,21 @@ async function initModel() {
   statusEl.textContent = '';
 
   try {
-    const [vocabData, contrData, synData] = await Promise.all([
-      fetch('/hf_export/tokenizer/vocab.json').then(r => r.json()),
-      fetch('/hf_export/preprocessor/contractions.json').then(r => r.json()),
-      fetch('/hf_export/preprocessor/synonym_map.json').then(r => r.json()),
+    const getJson = path => fetch(path).then(r => {
+      if (!r.ok) throw new Error(path + ' -> HTTP ' + r.status);
+      return r.json();
+    });
+    const [vocabData, wordLevelData, wordpieceData, contrData, synData] = await Promise.all([
+      getJson('/hf_export/tokenizer/vocab.json'),
+      getJson('/hf_export/tokenizer/word_level.json'),
+      getJson('/hf_export/tokenizer/wordpiece_vocab.json'),
+      getJson('/hf_export/preprocessor/contractions.json'),
+      getJson('/hf_export/preprocessor/synonym_map.json'),
     ]);
-    vocab        = vocabData;
-    contractions = contrData;
-    synonymMap   = {};
-    for (const cat of Object.values(synData)) Object.assign(synonymMap, cat);
+    setTextAssets({
+      vocab: vocabData, wordLevel: wordLevelData, wordpiece: wordpieceData,
+      contractions: contrData, synonyms: synData,
+    });
 
     ortSession = await ort.InferenceSession.create('/hf_export/model.onnx', {
       executionProviders: ['wasm'],
