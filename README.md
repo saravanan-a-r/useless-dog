@@ -480,6 +480,7 @@ matching validation, and a mean absolute error per parameter between 0.035
 | `FileNotFoundError: checkpoints/best_model.pt` when starting the server | The model has not been trained yet. Run `python -m training.trainer`. |
 | `FileNotFoundError: data/generated/train.json` when training | Run `python -m data.dataset_generator` first. |
 | Browser shows "Model load failed" | `hf_export/` is missing. Run `python export_to_hf.py`. |
+| The live demo URL shows a 404, or the *Pages* workflow fails at `configure-pages` | GitHub Pages is not enabled for the repository. Open *Settings → Pages* and set *Source* to *GitHub Actions*, then re-run the workflow from the Actions tab. |
 | The page never leaves "Loading model..." | The browser could not reach the jsDelivr CDN for `onnxruntime-web`, or WebAssembly is disabled. |
 | `ModuleNotFoundError` when running a script | Run commands from the repository root, using `python -m ...` for packages. |
 | Training is much slower than expected on a many-core machine | The model is tiny, so too many threads mostly adds overhead. Limit them, e.g. `OMP_NUM_THREADS=4 python -m training.trainer`. |
