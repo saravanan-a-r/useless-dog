@@ -69,14 +69,16 @@ change in one place often needs a matching change in another.
 | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | `STOP_WORDS` / `KEEP_WORDS` / preprocessing rules  | Update the JavaScript copy between the `<text-pipeline>` markers in `static/index.html`; `tests/frontend` fails if it drifts. Add tests under `tests/preprocessor/`. |
 | `preprocessor/*.json` (contractions, synonyms)     | Check the browser still behaves the same (it loads the exported copies from `hf_export/`).            |
-| The word-level vocabulary (`tokenizer/word_level.json`) | Keep existing IDs stable (`tests/vocab/` enforces this), regenerate `vocab.json`, retrain and re-export. |
-| Model hyper-parameters (`training/config.py`)      | Keep `vocab_size` in sync with `tokenizer/vocab.json`, retrain, re-export, update the docs.            |
-| The 9 output parameters                            | Update the dataset generator, `RegressionHead`, `config`, the frontend `PARAMS`/`updateDog`, and the docs. |
+| The word-level vocabulary (`tokenizer/word_level.json`) | Keep existing IDs stable (`tests/vocab/` enforces this), regenerate `vocab.json`, retrain, re-export and replace `demo/model.onnx`. |
+| Model hyper-parameters (`training/config.py`)      | Keep `vocab_size` in sync with `tokenizer/vocab.json`, retrain, re-export, replace `demo/model.onnx`, update the docs. |
+| The 9 output parameters                            | Update the dataset generator, `RegressionHead`, `config`, the frontend `PARAMS` and the `Dog` renderer, `demo/check_model.py`, and the docs. |
 | The dataset generator                              | Keep it deterministic (it seeds `random` with 42) and keep the 80/10/10 stratified split.              |
 
 Trained weights (`checkpoints/`), exported models (`hf_export/`) and generated
 datasets (`data/generated/`) are intentionally **not** committed. Please do not
-add them to a pull request.
+add them to a pull request. The one exception is `demo/model.onnx`, the model
+the GitHub Pages demo serves; replace it only when the model really changes
+(see [demo/README.md](demo/README.md)).
 
 ## Tests
 

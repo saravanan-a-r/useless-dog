@@ -292,12 +292,17 @@ ONNX interface:
 
 `--verify` runs one forward pass through ONNX Runtime as a sanity check.
 
+The same page is published to GitHub Pages by `.github/workflows/pages.yml`,
+which places `demo/model.onnx` and the tokenizer/preprocessor JSON files in the
+`hf_export/` layout next to it. All asset paths in the page are relative, so it
+behaves identically under `server.py` and under the Pages sub-path.
+
 On page load `static/index.html`:
 
 1. loads `onnxruntime-web@1.20.1` from the jsDelivr CDN,
 2. fetches `vocab.json`, `word_level.json`, `wordpiece_vocab.json`,
    `contractions.json` and `synonym_map.json` plus `model.onnx` from
-   `/hf_export/`,
+   `hf_export/` (relative to the page),
 3. creates a WASM inference session and enables the input box.
 
 The preprocessing and tokenisation code lives between the `<text-pipeline>`

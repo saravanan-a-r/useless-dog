@@ -6,7 +6,11 @@ such as *"make the dog very happy"* into nine continuous parameters that drive a
 animated SVG German Shepherd. After the page has loaded, inference runs entirely
 in the browser through ONNX Runtime Web.
 
+**▶ Live demo: <https://saravanan-a-r.github.io/useless-dog/>** (no install,
+nothing leaves your browser)
+
 [![CI](https://github.com/saravanan-a-r/useless-dog/actions/workflows/ci.yml/badge.svg)](https://github.com/saravanan-a-r/useless-dog/actions/workflows/ci.yml)
+[![Pages](https://github.com/saravanan-a-r/useless-dog/actions/workflows/pages.yml/badge.svg)](https://saravanan-a-r.github.io/useless-dog/)
 [![License: CC BY 4.0](https://img.shields.io/badge/license-CC%20BY%204.0-lightgrey.svg)](LICENSE)
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)
 ![Model 178,825 parameters](https://img.shields.io/badge/model-178%2C825%20params-informational.svg)
@@ -152,6 +156,11 @@ Type a command such as `make the dog happy`, `now make him sleepy` or
 > `server.py` loads `checkpoints/best_model.pt` at start-up (for its optional
 > `/predict` endpoint) and serves the browser assets from `hf_export/`, so both
 > steps above must have been run first.
+
+To try the page without training anything, use the
+[live demo](https://saravanan-a-r.github.io/useless-dog/). It is the same
+`static/index.html`, published to GitHub Pages together with the trained model
+in `demo/model.onnx` (see [Live demo](#live-demo-github-pages) below).
 
 ## Usage
 
@@ -329,6 +338,10 @@ Trainer({**CONFIG, "epochs": 5, "batch_size": 32}).train()
 ├── data/
 │   ├── dataset_generator.py    Synthetic dataset generator (15 categories, 20,000 samples)
 │   └── dataset_generator.md    Design notes for the generator
+├── demo/
+│   ├── model.onnx              Trained model used by the GitHub Pages demo
+│   ├── check_model.py          Sanity check run before every Pages deploy
+│   └── README.md               Where the model comes from and how to refresh it
 ├── docs/
 │   └── architecture.md         In-depth architecture document
 ├── model/                      Transformer, written from scratch in PyTorch
@@ -397,6 +410,19 @@ to end.
 | Lint | `ruff check .` |
 | Tests | `pytest` with coverage on Python 3.11 and 3.12 |
 | Pipeline smoke test | dataset generation, one training epoch, ONNX export with verification, then starts the server and probes `/`, the model file and `/predict` |
+
+### Live demo (GitHub Pages)
+
+`.github/workflows/pages.yml` publishes the demo to
+<https://saravanan-a-r.github.io/useless-dog/> whenever `static/index.html`,
+`demo/`, the tokenizer or preprocessor JSON files change on `main` (or when run
+by hand from the Actions tab). It runs `demo/check_model.py`, then copies the
+page, `demo/model.onnx` and the five JSON files into the same `hf_export/`
+layout that `server.py` serves, so the page works unchanged in both places.
+
+One-time setup on a fork: *Settings → Pages → Build and deployment → Source:
+GitHub Actions*. To publish a retrained model, copy the new
+`hf_export/model.onnx` over `demo/model.onnx` (see [demo/README.md](demo/README.md)).
 
 Dependabot keeps the pip dependencies and the GitHub Actions up to date.
 

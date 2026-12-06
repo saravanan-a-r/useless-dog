@@ -7,6 +7,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- Live demo on GitHub Pages (<https://saravanan-a-r.github.io/useless-dog/>),
+  published by `.github/workflows/pages.yml` from `static/index.html` and the
+  trained model in `demo/model.onnx`, after a sanity check
+  (`demo/check_model.py`).
 - Full CC BY 4.0 legal text in `LICENSE`.
 - Developer tooling: `Makefile`, `pyproject.toml` (pytest, ruff, coverage),
   `requirements-dev.txt`, `.editorconfig`, `.gitattributes`,
@@ -25,6 +29,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   contact with the cursor and a pat on click, mood-based effects (hearts,
   sparkles, "z"s, a sweat drop), suggestion chips and a responsive panel.
   Respects `prefers-reduced-motion`.
+- The page loads its model and vocabularies with relative paths, so it works
+  both from `server.py` and from a sub-path such as GitHub Pages.
 - Rewrote `README.md`: verified quick start, accurate dataset split, model
   specification and known limitations.
 
