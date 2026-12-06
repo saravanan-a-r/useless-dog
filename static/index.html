@@ -5,6 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>useless-dog · tell the dog how to feel</title>
   <meta name="description" content="A tiny transformer turns what you type into a German Shepherd's mood. Runs entirely in your browser."/>
+  <meta property="og:title" content="useless-dog · tell the dog how to feel"/>
+  <meta property="og:description" content="A 178K-parameter transformer, built from scratch, turns plain English into a German Shepherd's emotions. Runs entirely in your browser."/>
+  <meta property="og:type" content="website"/>
+  <meta name="theme-color" content="#f6d3c2"/>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23e0893a'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='6.5' cy='9.5' r='2'/%3E%3Ccircle cx='10' cy='6' r='2'/%3E%3Ccircle cx='14' cy='6' r='2'/%3E%3Ccircle cx='17.5' cy='9.5' r='2'/%3E%3Cpath d='M12 11c-2.7 0-5.6 4-5.6 6.2 0 1.7 1.4 2.4 2.9 2.4 1.1 0 1.8-.5 2.7-.5s1.6.5 2.7.5c1.5 0 2.9-.7 2.9-2.4C17.6 15 14.7 11 12 11z'/%3E%3C/g%3E%3C/svg%3E"/>
   <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js"></script>
   <style>
     :root {
@@ -144,6 +149,8 @@
     .param-val { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink); }
 
     footer { margin-top: auto; font-size: 11.5px; color: var(--muted); line-height: 1.55; }
+    footer a { display: inline-block; margin-top: 6px; color: var(--accent); font-weight: 650; text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
 
     /* ── Stage overlays ────────────────────────────────────────────────── */
     #emotion-badge {
@@ -460,7 +467,10 @@
       <div id="params-display"></div>
     </div>
 
-    <footer>Runs locally with ONNX Runtime Web. The nine numbers come straight from the model; the body language on top of them is animation.</footer>
+    <footer>
+      Runs locally with ONNX Runtime Web. The nine numbers come straight from the model; the body language on top of them is animation.
+      <a href="https://github.com/saravanan-a-r/useless-dog" target="_blank" rel="noopener">Source on GitHub</a>
+    </footer>
   </aside>
 </main>
 
@@ -1196,18 +1206,18 @@ async function initModel() {
       return r.json();
     });
     const [vocabData, wordLevelData, wordpieceData, contrData, synData] = await Promise.all([
-      getJson('/hf_export/tokenizer/vocab.json'),
-      getJson('/hf_export/tokenizer/word_level.json'),
-      getJson('/hf_export/tokenizer/wordpiece_vocab.json'),
-      getJson('/hf_export/preprocessor/contractions.json'),
-      getJson('/hf_export/preprocessor/synonym_map.json'),
+      getJson('hf_export/tokenizer/vocab.json'),
+      getJson('hf_export/tokenizer/word_level.json'),
+      getJson('hf_export/tokenizer/wordpiece_vocab.json'),
+      getJson('hf_export/preprocessor/contractions.json'),
+      getJson('hf_export/preprocessor/synonym_map.json'),
     ]);
     setTextAssets({
       vocab: vocabData, wordLevel: wordLevelData, wordpiece: wordpieceData,
       contractions: contrData, synonyms: synData,
     });
 
-    ortSession = await ort.InferenceSession.create('/hf_export/model.onnx', {
+    ortSession = await ort.InferenceSession.create('hf_export/model.onnx', {
       executionProviders: ['wasm'],
     });
 
