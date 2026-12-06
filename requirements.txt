@@ -6,7 +6,7 @@ torch>=2.10.0
 
 # ── ONNX export ───────────────────────────────────────────────────────────
 onnx>=1.20.0
-onnxscript>=0.6.0
+onnxscript>=0.7.2
 
 # ── Browser inference (onnxruntime-web) runs client-side — no pip package ─
 # The frontend loads onnxruntime-web@1.20.1 from CDN automatically.
