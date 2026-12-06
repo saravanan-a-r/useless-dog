@@ -1,0 +1,66 @@
+name: Pages
+
+# Publishes the demo page (static/index.html) with the model to GitHub Pages.
+# One-time setup: Settings -> Pages -> Build and deployment -> Source: GitHub Actions.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - static/index.html
+      - demo/**
+      - tokenizer/*.json
+      - preprocessor/*.json
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Check the demo model
+        run: |
+          python -m pip install --upgrade pip
+          pip install numpy onnxruntime
+          python demo/check_model.py
+
+      - name: Assemble the site
+        run: |
+          mkdir -p _site/hf_export/tokenizer _site/hf_export/preprocessor
+          cp static/index.html _site/index.html
+          cp demo/model.onnx _site/hf_export/model.onnx
+          cp tokenizer/vocab.json tokenizer/word_level.json tokenizer/wordpiece_vocab.json \
+             _site/hf_export/tokenizer/
+          cp preprocessor/contractions.json preprocessor/synonym_map.json \
+             _site/hf_export/preprocessor/
+          find _site -type f -printf '%8s  %p\n' | sort -k2
+
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
