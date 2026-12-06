@@ -7,4 +7,4 @@ ruff>=0.6
 
 # Used by `python export_to_hf.py --verify` to check the exported ONNX graph
 onnxruntime>=1.20
-pre-commit>=3.7
+pre-commit>=4.7.0
