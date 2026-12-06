@@ -47,7 +47,13 @@ jobs:
              _site/hf_export/preprocessor/
           find _site -type f -printf '%8s  %p\n' | sort -k2
 
-      - uses: actions/configure-pages@v6
+      - id: pages
+        uses: actions/configure-pages@v6
+
+      - name: Explain how to enable Pages
+        if: failure() && steps.pages.outcome == 'failure'
+        run: |
+          echo "::error title=GitHub Pages is not enabled::Open Settings > Pages, set Build and deployment > Source to GitHub Actions, then re-run this workflow."
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
