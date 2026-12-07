@@ -4,12 +4,15 @@
 <https://saravanan-a-r.github.io/useless-dog/>. It is committed here so the
 GitHub Pages site can be published without training anything in CI.
 
-It was produced with the default configuration in this repository:
+It is the same file that is published on Hugging Face as
+[saravanan-arjuna-ravi/useless-dog-178K-onnx](https://huggingface.co/saravanan-arjuna-ravi/useless-dog-178K-onnx)
+(100 epochs, best checkpoint at epoch 89, validation loss 0.0056).
+
+To publish a retrained model, copy the exported file here and upload the same
+file to Hugging Face, so the demo and the published model stay identical:
 
 ```bash
-make data      # generate train/val/test
-make train     # 100 epochs, best checkpoint at epoch 94 (val loss 0.0056)
-make export    # writes hf_export/model.onnx
+make data && make train && make export
 cp hf_export/model.onnx demo/model.onnx
 ```
 
