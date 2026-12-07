@@ -8,7 +8,7 @@ abstract: >-
   Inference runs entirely in the browser through ONNX Runtime Web.
 authors:
   - given-names: "Saravanan"
-    family-names: "A R"
+    family-names: "Arjuna Ravi"
 repository-code: "https://github.com/saravanan-a-r/useless-dog"
 license: CC-BY-4.0
 keywords:

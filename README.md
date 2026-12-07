@@ -504,7 +504,7 @@ You are free to share and adapt it for any purpose, including commercially, as
 long as you give appropriate credit, provide a link to the license, and indicate
 if changes were made. The full legal text is in [LICENSE](LICENSE).
 
-Suggested attribution: *"useless-dog" by Saravanan AR, licensed under
+Suggested attribution: *"useless-dog" by Saravanan Arjuna Ravi, licensed under
 CC BY 4.0.*
 
 ## Citation
@@ -513,8 +513,8 @@ GitHub's **Cite this repository** button is generated from [CITATION.cff](CITATI
 For BibTeX:
 
 ```bibtex
-@misc{ar2026uselessdog,
-  author       = {A R, Saravanan},
+@misc{arjunaravi2026uselessdog,
+  author       = {Arjuna Ravi, Saravanan},
   title        = {useless-dog: Natural Language to an Animated German Shepherd via a Tiny Transformer},
   year         = {2026},
   howpublished = {\url{https://github.com/saravanan-a-r/useless-dog}}
